@@ -5,7 +5,22 @@
     - salvar fora do app usa o Storage Access Framework;
     - o app não acessa a internet.
 -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+        O ML Kit traz a biblioteca de telemetria do Google (com.google.android.datatransport), que
+        declara INTERNET para enviar estatísticas de uso. O app não tem servidor nem coleta dados,
+        então a permissão é removida do manifesto final; o scanner continua funcionando porque roda
+        no Google Play services. O ManifestPermissionsTest (androidTest) garante que ela não volte.
+
+        ACCESS_NETWORK_STATE, também trazida pela mesma biblioteca, é mantida: é uma permissão
+        normal (sem acesso a dados do usuário) e o agendador da biblioteca falha sem ela no
+        Android 14+.
+    -->
+    <uses-permission
+        android:name="android.permission.INTERNET"
+        tools:node="remove" />
 
     <application
         android:name=".ScannerApp"

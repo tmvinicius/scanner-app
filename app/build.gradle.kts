@@ -82,6 +82,9 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.datastore.preferences)
 
+    // Câmera, recorte e PDF rodam no Google Play services (veja o AndroidManifest sobre a permissão INTERNET).
+    implementation(libs.mlkit.document.scanner)
+
     testImplementation(libs.junit)
     testImplementation(libs.mockk)
     testImplementation(libs.kotlinx.coroutines.test)
