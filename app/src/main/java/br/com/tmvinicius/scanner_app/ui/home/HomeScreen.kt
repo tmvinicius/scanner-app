@@ -15,20 +15,31 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import br.com.tmvinicius.scanner_app.R
+import br.com.tmvinicius.scanner_app.scanner.LocalDocumentScanner
 import br.com.tmvinicius.scanner_app.ui.components.DocumentItemUi
 import br.com.tmvinicius.scanner_app.ui.components.DocumentListItem
 import br.com.tmvinicius.scanner_app.ui.sample.SampleDocuments
@@ -37,7 +48,10 @@ import br.com.tmvinicius.scanner_app.ui.theme.ScannerTheme
 /** Espaço livre no fim da lista para o último item não ficar embaixo do botão Escanear. */
 private val FabClearance = 88.dp
 
-/** Composable de rota: liga a tela inicial ao [HomeViewModel]. */
+/**
+ * Composable de rota: liga a tela inicial ao [HomeViewModel] e ao scanner.
+ * [onDocumentClick] também é usado para abrir o documento recém-escaneado.
+ */
 @Composable
 fun HomeRoute(
     onDocumentClick: (Long) -> Unit,
@@ -46,13 +60,39 @@ fun HomeRoute(
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val launchScanner = LocalDocumentScanner.current.rememberLauncher(onOutcome = viewModel::onScanOutcome)
+
+    val resources = LocalResources.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val currentOnDocumentClick by rememberUpdatedState(onDocumentClick)
+    LaunchedEffect(viewModel, lifecycleOwner) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            viewModel.events.collect { event ->
+                when (event) {
+                    is HomeEvent.OpenDocument -> currentOnDocumentClick(event.documentId)
+                    is HomeEvent.ShowMessage ->
+                        snackbarHostState.showSnackbar(resources.getString(event.message.stringRes()))
+                }
+            }
+        }
+    }
+
     HomeScreen(
         uiState = uiState,
-        onScanClick = viewModel::onScanClick,
+        onScanClick = launchScanner,
         onDocumentClick = onDocumentClick,
         onSettingsClick = onSettingsClick,
         modifier = modifier,
+        snackbarHostState = snackbarHostState,
     )
+}
+
+@StringRes
+private fun HomeMessage.stringRes(): Int = when (this) {
+    HomeMessage.ScannerUnavailable -> R.string.scanner_unavailable
+    HomeMessage.ScannerFailed -> R.string.scanner_failed
+    HomeMessage.SaveFailed -> R.string.scan_save_failed
 }
 
 /** Tela inicial: lista de documentos (mais recentes primeiro) ou estado vazio. */
@@ -64,9 +104,11 @@ fun HomeScreen(
     onDocumentClick: (Long) -> Unit,
     onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     Scaffold(
         modifier = modifier,
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text(text = stringResource(R.string.app_name)) },
