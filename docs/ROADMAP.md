@@ -18,8 +18,8 @@ não um módulo Gradle: o projeto continua com um único módulo `app`, como man
 | --- | --- | --- | --- | --- | --- |
 | M0 | Fundação: higiene do repositório, Hilt/KSP, tema e identidade | P0 | — | 1 dia | ✅ Concluído |
 | M1 | Base de UI: navegação, telas e componentes | P0 | M0 | 2–3 dias | ✅ Concluído |
-| M2 | Domínio e dados locais (Room, arquivos, DataStore, Hilt) | P0 | M0 | 4–5 dias | 🔶 Entregue, falta validar o build |
-| M3 | Scanner (ML Kit) e fluxo "salvar escaneamento" | P0 | M2 | 3–4 dias | ⏳ Próximo |
+| M2 | Domínio e dados locais (Room, arquivos, DataStore, Hilt) | P0 | M0 | 4–5 dias | ✅ Concluído |
+| M3 | Scanner (ML Kit) e fluxo "salvar escaneamento" | P0 | M2 | 3–4 dias | 🔶 Entregue, falta validar no aparelho |
 | M4 | Tela Documento: prévia, compartilhar, salvar, abrir, renomear, excluir | P0 | M1, M3 | 4–5 dias | ⬜ |
 | M5 | Configurações: tema, padrão de nome, privacidade, versão | P1 | M1, M2 | 2 dias | ⬜ |
 | M6 | Qualidade: acessibilidade, testes, lint, R8, desempenho | P1 | M4, M5 | 3 dias | ⬜ |
@@ -95,7 +95,7 @@ Início → Documento → voltar e Início → Configurações → voltar.
 
 ---
 
-## M2 — Domínio e dados locais · P0 · 🔶
+## M2 — Domínio e dados locais · P0 · ✅
 
 **Objetivo:** guardar e listar documentos com arquivo e registro sempre consistentes.
 
@@ -127,25 +127,31 @@ Testes:
 Fica para depois: o app ainda não cria documentos sozinho (isso é o escaneamento do M3), então a tela inicial mostra o
 estado vazio até lá. O tema escolhido só passa a valer quando a tela de Configurações existir (M5).
 
-**Critério de aceite (pendente de validação local):** `./gradlew assembleDebug test lint connectedAndroidTest` passa;
-documentos inseridos pelo teste de navegação aparecem na lista e abrem na tela Documento; renomear e excluir mantêm
-arquivo e banco juntos (testes do repositório). Quando passar, marque o M2 como ✅.
+**Critério de aceite:** `./gradlew assembleDebug test lint connectedAndroidTest` passa; documentos inseridos pelo
+teste de navegação aparecem na lista e abrem na tela Documento; renomear e excluir mantêm arquivo e banco juntos
+(testes do repositório).
 
 ---
 
-## M3 — Scanner ML Kit e fluxo de escaneamento · P0
+## M3 — Scanner ML Kit e fluxo de escaneamento · P0 · 🔶
 
 **Objetivo:** tocar em "Escanear", fotografar, recortar e ter o PDF salvo.
 
-- [ ] Interface `DocumentScanner` + implementação `scanner/DocumentScannerLauncher` com `GmsDocumentScanning`
-- [ ] Opções da v1: `SCANNER_MODE_BASE`, `setPageLimit(MAX_PAGES)` com `MAX_PAGES = 1`, galeria desativada, saída só PDF
-- [ ] `StartIntentSenderForResult` na rota da Home; cancelamento volta à Home **sem criar nada**
-- [ ] Ao confirmar: `SaveScan` copia o PDF e cria o registro; navega direto para a tela Documento
-- [ ] Primeiro uso sem o módulo do scanner baixado: mensagem clara ("Conecte-se à internet uma vez para ativar o scanner"), emitida como evento único (`Channel`) do `HomeViewModel`
-- [ ] **Verificar o manifesto mesclado** (`app/build/intermediates/merged_manifest`): se o ML Kit trouxer `INTERNET` ou outra permissão, remover com `tools:node="remove"` e validar que o scanner continua funcionando
-- [ ] Testes com um `FakeDocumentScanner` (sucesso, cancelamento, falha)
+- [x] Interface `DocumentScanner` (`scanner/`) e implementação `DocumentScannerLauncher` com `GmsDocumentScanning` (ML Kit Document Scanner 16.0.0)
+- [x] Opções da v1: `SCANNER_MODE_BASE`, `setPageLimit(MAX_PAGES)` com `MAX_PAGES = 1`, galeria desativada, saída só em PDF
+- [x] `StartIntentSenderForResult` montado pela tela inicial; a `MainActivity` fornece o scanner às telas por `LocalDocumentScanner`
+- [x] `ScanOutcome` (escaneado, cancelado, falhou) entregue ao `HomeViewModel`; cancelar volta à tela inicial **sem criar nada**
+- [x] Ao confirmar: `SaveScan` copia o PDF e cria o registro; a tela Documento abre direto
+- [x] Eventos únicos do `HomeViewModel` por `Channel`: abrir documento e mensagens em snackbar
+- [x] Primeiro uso sem o módulo do scanner (`MlKitException.UNAVAILABLE`): "Conecte-se à internet uma vez para ativar o scanner"; outras falhas e falha ao salvar têm mensagem própria
+- [x] Manifesto final verificado: o ML Kit traz `INTERNET` e `ACCESS_NETWORK_STATE` pela biblioteca de telemetria do Google (`datatransport`). `INTERNET` é removida com `tools:node="remove"`; `ACCESS_NETWORK_STATE` fica (permissão normal, exigida pelo agendador da biblioteca no Android 14+)
+- [x] `ManifestPermissionsTest`: falha se o manifesto final pedir `INTERNET`, câmera ou armazenamento
+- [x] Testes unitários do `HomeViewModel` para cada resultado (escaneado, cancelado, módulo indisponível, outra falha, falha ao salvar)
+- [x] Testes instrumentados com `FakeDocumentScanner` (`TestScannerModule`): escaneado → PDF copiado e tela Documento aberta; cancelado → nada criado; módulo indisponível → mensagem
 
-**Critério de aceite:** em aparelho real, Escanear → foto → confirmar abre a tela Documento com o PDF salvo.
+**Critério de aceite (pendente de validação no aparelho):** `./gradlew assembleDebug test lint connectedAndroidTest`
+passa; em aparelho real com Google Play services, Escanear → foto → confirmar abre a tela Documento com o PDF salvo,
+**sem a permissão `INTERNET` no app**. Quando passar, marque o M3 como ✅.
 
 ---
 
@@ -203,7 +209,7 @@ Play Console (checklist do plano):
 - [ ] Conta de desenvolvedor (US$ 25) e verificação de identidade
 - [ ] Play App Signing ativado
 - [ ] Política de privacidade publicada ("nenhum dado é coletado")
-- [ ] Formulário de Segurança dos Dados: nenhum dado coletado ou compartilhado
+- [ ] Formulário de Segurança dos Dados: nenhum dado coletado ou compartilhado. Conferir na documentação do ML Kit o que a biblioteca `datatransport` registra; sem a permissão `INTERNET` (removida no M3), o app não consegue enviar nada
 - [ ] Classificação indicativa e público-alvo
 - [ ] Ficha da loja: ícone 512×512, destaque 1024×500, ≥ 2 capturas, descrições curta e longa
 - [ ] Teste interno → teste fechado com 15–20 testadores por 14 dias seguidos → pedido de produção
