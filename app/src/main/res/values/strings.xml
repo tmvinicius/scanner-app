@@ -6,12 +6,19 @@
     <!-- Ações comuns -->
     <string name="action_back">Voltar</string>
     <string name="action_settings">Configurações</string>
+    <string name="action_share">Compartilhar</string>
+    <string name="action_rename">Renomear</string>
+    <string name="action_delete">Excluir</string>
+    <string name="action_save">Salvar</string>
+    <string name="action_cancel">Cancelar</string>
 
     <!-- Tela inicial -->
     <string name="action_scan">Escanear</string>
     <string name="home_empty_message">Toque em Escanear para criar seu primeiro PDF</string>
     <!-- Data e tamanho do arquivo, ex.: "27/10/26 09:15 · 240 kB" -->
     <string name="document_details">%1$s · %2$s</string>
+    <!-- Descrição do botão de menu de cada item da lista, para o TalkBack -->
+    <string name="document_more_options">Mais opções para %1$s</string>
 
     <!-- Scanner -->
     <string name="scanner_unavailable">Conecte-se à internet uma vez para ativar o scanner</string>
@@ -20,8 +27,27 @@
 
     <!-- Tela Documento -->
     <string name="document_title_fallback">Documento</string>
-    <string name="document_preview_placeholder">A prévia do documento vai aparecer aqui</string>
     <string name="document_not_found">Documento não encontrado</string>
+    <!-- Ex.: "Tamanho: 240 kB" -->
+    <string name="document_size">Tamanho: %1$s</string>
+    <string name="action_save_to_device">Salvar no aparelho</string>
+    <string name="action_open_with">Abrir em outro app</string>
+
+    <!-- Compartilhar, salvar e abrir -->
+    <string name="share_chooser_title">Compartilhar PDF</string>
+    <string name="share_failed">Não foi possível compartilhar o documento</string>
+    <string name="export_succeeded">PDF salvo no aparelho</string>
+    <string name="export_failed">Não foi possível salvar o PDF</string>
+    <string name="open_no_app">Nenhum app instalado abre PDF</string>
+
+    <!-- Renomear e excluir -->
+    <string name="rename_title">Renomear documento</string>
+    <string name="rename_label">Nome</string>
+    <string name="rename_empty_error">Digite um nome para o documento</string>
+    <string name="rename_failed">Não foi possível renomear o documento</string>
+    <string name="delete_title">Excluir documento?</string>
+    <string name="delete_message">“%1$s” será apagado deste aparelho. Essa ação não pode ser desfeita.</string>
+    <string name="delete_failed">Não foi possível excluir o documento</string>
 
     <!-- Configurações -->
     <string name="settings_title">Configurações</string>

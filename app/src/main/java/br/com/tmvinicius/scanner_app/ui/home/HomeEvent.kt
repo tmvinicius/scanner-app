@@ -6,6 +6,9 @@ sealed interface HomeEvent {
     /** Escaneamento salvo: abrir a tela Documento direto. */
     data class OpenDocument(val documentId: Long) : HomeEvent
 
+    /** Abrir o menu de compartilhamento do Android para este PDF. */
+    data class ShareFile(val contentUri: String, val documentName: String) : HomeEvent
+
     data class ShowMessage(val message: HomeMessage) : HomeEvent
 }
 
@@ -14,4 +17,8 @@ enum class HomeMessage {
     ScannerUnavailable,
     ScannerFailed,
     SaveFailed,
+    ShareFailed,
+    InvalidName,
+    RenameFailed,
+    DeleteFailed,
 }

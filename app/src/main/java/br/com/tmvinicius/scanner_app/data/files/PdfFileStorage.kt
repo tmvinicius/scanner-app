@@ -20,4 +20,12 @@ interface PdfFileStorage {
 
     /** Apaga o arquivo. Devolve `true` se ele não existe mais ao final. */
     suspend fun delete(path: String): Boolean
+
+    /** Copia o arquivo em [path] para [destinationUri] (ex.: arquivo criado pelo Storage Access Framework). */
+    suspend fun export(path: String, destinationUri: String)
+}
+
+/** Gera a URI pela qual outros apps leem um PDF da pasta de documentos. */
+fun interface DocumentLinkProvider {
+    fun contentUriFor(path: String): String
 }

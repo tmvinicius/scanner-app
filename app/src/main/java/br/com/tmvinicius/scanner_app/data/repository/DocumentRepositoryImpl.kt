@@ -1,5 +1,6 @@
 package br.com.tmvinicius.scanner_app.data.repository
 
+import br.com.tmvinicius.scanner_app.data.files.DocumentLinkProvider
 import br.com.tmvinicius.scanner_app.data.files.PdfFileStorage
 import br.com.tmvinicius.scanner_app.data.local.DocumentDao
 import br.com.tmvinicius.scanner_app.data.local.DocumentEntity
@@ -31,6 +32,7 @@ import kotlinx.coroutines.withContext
 class DocumentRepositoryImpl @Inject constructor(
     private val dao: DocumentDao,
     private val fileStorage: PdfFileStorage,
+    private val linkProvider: DocumentLinkProvider,
     private val settingsRepository: SettingsRepository,
     private val clock: Clock,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
@@ -82,6 +84,16 @@ class DocumentRepositoryImpl @Inject constructor(
         undoOnFailure(undo = { dao.insert(current) }) {
             if (!fileStorage.delete(current.filePath)) error("Could not delete ${current.filePath}")
         }
+    }
+
+    override suspend fun contentUri(id: Long): Result<String> = write {
+        val current = dao.getById(id) ?: throw DocumentError.NotFound(id)
+        linkProvider.contentUriFor(current.filePath)
+    }
+
+    override suspend fun export(id: Long, destinationUri: String): Result<Unit> = write {
+        val current = dao.getById(id) ?: throw DocumentError.NotFound(id)
+        fileStorage.export(current.filePath, destinationUri)
     }
 
     private suspend fun availableName(baseName: String): String =

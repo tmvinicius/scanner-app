@@ -25,4 +25,10 @@ interface DocumentRepository {
 
     /** Apaga arquivo e registro. */
     suspend fun delete(id: Long): Result<Unit>
+
+    /** URI (em texto) pela qual outro app pode ler o PDF: usada para compartilhar e abrir. */
+    suspend fun contentUri(id: Long): Result<String>
+
+    /** Copia o PDF para o destino escolhido pelo usuário; o original continua no app. */
+    suspend fun export(id: Long, destinationUri: String): Result<Unit>
 }

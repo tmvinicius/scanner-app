@@ -50,6 +50,13 @@ class LocalPdfFileStorage @Inject constructor(
         file.delete() || !file.exists()
     }
 
+    override suspend fun export(path: String, destinationUri: String) = withContext(ioDispatcher) {
+        val output = contentResolver.openOutputStream(Uri.parse(destinationUri))
+            ?: throw IOException("Could not open $destinationUri")
+        output.use { target -> File(path).inputStream().use { it.copyTo(target) } }
+        Unit
+    }
+
     private fun ensureDocumentsDir() {
         if (!documentsDir.isDirectory && !documentsDir.mkdirs()) {
             throw IOException("Could not create ${documentsDir.path}")

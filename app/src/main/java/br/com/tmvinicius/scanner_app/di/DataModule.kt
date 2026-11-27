@@ -1,5 +1,7 @@
 package br.com.tmvinicius.scanner_app.di
 
+import br.com.tmvinicius.scanner_app.data.files.DocumentLinkProvider
+import br.com.tmvinicius.scanner_app.data.files.FileProviderLinkProvider
 import br.com.tmvinicius.scanner_app.data.files.LocalPdfFileStorage
 import br.com.tmvinicius.scanner_app.data.files.PdfFileStorage
 import br.com.tmvinicius.scanner_app.data.prefs.DataStoreSettingsRepository
@@ -26,6 +28,9 @@ abstract class DataModule {
 
     @Binds
     abstract fun bindPdfFileStorage(impl: LocalPdfFileStorage): PdfFileStorage
+
+    @Binds
+    abstract fun bindDocumentLinkProvider(impl: FileProviderLinkProvider): DocumentLinkProvider
 
     @Binds
     abstract fun bindClock(impl: SystemClock): Clock
