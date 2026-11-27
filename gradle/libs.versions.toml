@@ -14,6 +14,7 @@ serialization = "1.12.0"
 room = "2.8.5"
 datastore = "1.3.0"
 mlkitDocumentScanner = "16.0.0"
+coil = "3.6.3"
 coroutines = "1.11.0"
 junit = "4.13.2"
 mockk = "1.14.11"
@@ -42,6 +43,8 @@ hilt-android-testing = { group = "com.google.dagger", name = "hilt-android-testi
 androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
 androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
 mlkit-document-scanner = { group = "com.google.android.gms", name = "play-services-mlkit-document-scanner", version.ref = "mlkitDocumentScanner" }
+coil = { group = "io.coil-kt.coil3", name = "coil", version.ref = "coil" }
+coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
 androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
 hilt-compiler = { group = "com.google.dagger", name = "hilt-android-compiler", version.ref = "hilt" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }

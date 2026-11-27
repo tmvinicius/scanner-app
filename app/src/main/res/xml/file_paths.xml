@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O FileProvider só expõe a pasta onde os PDFs ficam (filesDir/documentos). -->
+<paths>
+    <files-path
+        name="documentos"
+        path="documentos/" />
+</paths>

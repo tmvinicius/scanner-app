@@ -85,6 +85,10 @@ dependencies {
     // Câmera, recorte e PDF rodam no Google Play services (veja o AndroidManifest sobre a permissão INTERNET).
     implementation(libs.mlkit.document.scanner)
 
+    // Miniaturas: o Coil carrega a primeira página do PDF desenhada pelo PdfRenderer (sem rede).
+    implementation(libs.coil)
+    implementation(libs.coil.compose)
+
     testImplementation(libs.junit)
     testImplementation(libs.mockk)
     testImplementation(libs.kotlinx.coroutines.test)
