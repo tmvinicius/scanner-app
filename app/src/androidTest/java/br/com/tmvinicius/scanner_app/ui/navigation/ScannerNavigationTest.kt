@@ -73,8 +73,8 @@ class ScannerNavigationTest {
 
         composeRule.onNodeWithText(name).performClick()
         // A tela Documento lê o banco em segundo plano antes de mostrar o conteúdo.
-        waitForText(string(R.string.document_preview_placeholder))
-        composeRule.onNodeWithText(string(R.string.document_preview_placeholder)).assertIsDisplayed()
+        waitForText(string(R.string.action_share))
+        composeRule.onNodeWithText(string(R.string.action_share)).assertIsDisplayed()
 
         composeRule.onNodeWithContentDescription(string(R.string.action_back)).performClick()
         composeRule.onNodeWithText(name).assertIsDisplayed()

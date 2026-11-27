@@ -82,4 +82,15 @@ class LocalPdfFileStorageTest {
         assertFalse(storage.exists("Contrato.pdf"))
         assertTrue(storage.delete(stored.path))
     }
+
+    @Test
+    fun export_copiesToDestination_andKeepsOriginal() = runTest {
+        val stored = storage.import(sourceUri(), "Contrato.pdf")
+        val destination = File(root, "Downloads/Contrato.pdf").apply { parentFile?.mkdirs() }
+
+        storage.export(stored.path, Uri.fromFile(destination).toString())
+
+        assertArrayEquals(pdfBytes, destination.readBytes())
+        assertTrue(storage.exists("Contrato.pdf"))
+    }
 }

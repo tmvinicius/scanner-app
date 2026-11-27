@@ -14,12 +14,23 @@ class FakeDocumentRepository(initial: List<Document> = emptyList()) : DocumentRe
 
     val documents = MutableStateFlow(initial)
 
+    /** Quando preenchido, a operação correspondente falha com este erro. */
+    var saveScanError: Throwable? = null
+    var renameError: Throwable? = null
+    var deleteError: Throwable? = null
+    var shareError: Throwable? = null
+    var exportError: Throwable? = null
+
+    /** Destinos recebidos por [export], na ordem. */
+    val exportedTo = mutableListOf<String>()
+
     override fun observeDocuments(): Flow<List<Document>> = documents
 
     override fun observeDocument(id: Long): Flow<Document?> =
         documents.map { list -> list.firstOrNull { it.id == id } }
 
     override suspend fun saveScan(scannedPdf: ScannedPdf): Result<Document> {
+        saveScanError?.let { return Result.failure(it) }
         val document = Document(
             id = (documents.value.maxOfOrNull { it.id } ?: 0) + 1,
             name = "Documento",
@@ -33,17 +44,37 @@ class FakeDocumentRepository(initial: List<Document> = emptyList()) : DocumentRe
     }
 
     override suspend fun rename(id: Long, newName: String): Result<Document> {
-        val current = documents.value.firstOrNull { it.id == id }
-            ?: return Result.failure(DocumentError.NotFound(id))
+        renameError?.let { return Result.failure(it) }
+        val current = find(id) ?: return Result.failure(DocumentError.NotFound(id))
         val renamed = current.copy(name = newName)
         documents.update { list -> list.map { if (it.id == id) renamed else it } }
         return Result.success(renamed)
     }
 
     override suspend fun delete(id: Long): Result<Unit> {
-        if (documents.value.none { it.id == id }) return Result.failure(DocumentError.NotFound(id))
+        deleteError?.let { return Result.failure(it) }
+        if (find(id) == null) return Result.failure(DocumentError.NotFound(id))
         documents.update { list -> list.filterNot { it.id == id } }
         return Result.success(Unit)
+    }
+
+    override suspend fun contentUri(id: Long): Result<String> {
+        shareError?.let { return Result.failure(it) }
+        if (find(id) == null) return Result.failure(DocumentError.NotFound(id))
+        return Result.success(contentUriFor(id))
+    }
+
+    override suspend fun export(id: Long, destinationUri: String): Result<Unit> {
+        exportError?.let { return Result.failure(it) }
+        if (find(id) == null) return Result.failure(DocumentError.NotFound(id))
+        exportedTo += destinationUri
+        return Result.success(Unit)
+    }
+
+    private fun find(id: Long) = documents.value.firstOrNull { it.id == id }
+
+    companion object {
+        fun contentUriFor(id: Long) = "content://test.fileprovider/documentos/$id.pdf"
     }
 }
 

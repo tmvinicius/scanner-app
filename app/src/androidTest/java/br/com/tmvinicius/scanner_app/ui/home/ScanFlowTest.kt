@@ -6,7 +6,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import br.com.tmvinicius.scanner_app.MainActivity
@@ -88,12 +88,13 @@ class ScanFlowTest {
         )
 
         clickScan()
-        waitForText(string(R.string.document_preview_placeholder))
+        waitForText(string(R.string.action_share))
 
         val saved = savedDocuments().single()
         assertTrue(saved.name.startsWith("${DocumentNaming.DEFAULT_PREFIX}_"))
         assertEquals(scanSource.length(), File(saved.filePath).length())
-        composeRule.onNodeWithText(saved.name).assertIsDisplayed()
+        // O nome aparece no título e no conteúdo da tela Documento.
+        composeRule.onAllNodesWithText(saved.name).onFirst().assertIsDisplayed()
     }
 
     @Test

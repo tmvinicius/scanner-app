@@ -40,6 +40,7 @@ class DocumentRepositoryImplTest {
     private val repository = DocumentRepositoryImpl(
         dao = dao,
         fileStorage = fileStorage,
+        linkProvider = { path -> "content://test.fileprovider${path}" },
         settingsRepository = settingsRepository,
         clock = Clock { now },
         ioDispatcher = UnconfinedTestDispatcher(),
@@ -189,5 +190,41 @@ class DocumentRepositoryImplTest {
         coEvery { dao.getById(9) } returns null
 
         assertTrue(repository.delete(9).exceptionOrNull() is DocumentError.NotFound)
+    }
+
+    // --- contentUri / export ---
+
+    @Test
+    fun contentUri_comesFromDocumentFile() = runTest {
+        coEvery { dao.getById(1) } returns entity(1, "Contrato")
+
+        assertEquals(
+            "content://test.fileprovider/documentos/Contrato.pdf",
+            repository.contentUri(1).getOrThrow(),
+        )
+    }
+
+    @Test
+    fun contentUri_missingDocument_returnsNotFound() = runTest {
+        coEvery { dao.getById(9) } returns null
+
+        assertTrue(repository.contentUri(9).exceptionOrNull() is DocumentError.NotFound)
+    }
+
+    @Test
+    fun export_copiesFileToDestination() = runTest {
+        coEvery { dao.getById(1) } returns entity(1, "Contrato")
+        coEvery { fileStorage.export(any(), any()) } returns Unit
+
+        assertTrue(repository.export(1, "content://downloads/Contrato.pdf").isSuccess)
+        coVerify { fileStorage.export("/documentos/Contrato.pdf", "content://downloads/Contrato.pdf") }
+    }
+
+    @Test
+    fun export_copyFails_returnsStorageError() = runTest {
+        coEvery { dao.getById(1) } returns entity(1, "Contrato")
+        coEvery { fileStorage.export(any(), any()) } throws IOException("no space")
+
+        assertTrue(repository.export(1, "content://downloads/Contrato.pdf").exceptionOrNull() is DocumentError.Storage)
     }
 }
