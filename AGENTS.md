@@ -190,6 +190,8 @@ GmsDocumentScannerOptions.Builder()
 - **Não** integre SDKs de WhatsApp, Telegram ou outras redes: o menu de compartilhamento do Android cobre todos.
 - Salvar no aparelho: `CreateDocument("application/pdf")` e cópia por `ContentResolver.openOutputStream`. O original permanece no app.
 - Abrir em outro app: `Intent.ACTION_VIEW` com URI do `FileProvider`.
+- O caso de uso `ShareDocument` devolve a URI do `FileProvider` (`FileProviderLinkProvider`); o ViewModel emite o evento e a tela monta a intent com as funções de `ui/components/DocumentIntents.kt`.
+- Miniaturas e prévia: `AsyncImage(model = PdfPage(caminho))`. O `PdfPageFetcher` (registrado no Coil pelo `ScannerApp`) desenha a primeira página com o `PdfRenderer`. O Coil é usado só com arquivos locais: não adicione `coil-network-*`.
 
 ## 8. Design
 

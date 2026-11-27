@@ -19,9 +19,9 @@ não um módulo Gradle: o projeto continua com um único módulo `app`, como man
 | M0 | Fundação: higiene do repositório, Hilt/KSP, tema e identidade | P0 | — | 1 dia | ✅ Concluído |
 | M1 | Base de UI: navegação, telas e componentes | P0 | M0 | 2–3 dias | ✅ Concluído |
 | M2 | Domínio e dados locais (Room, arquivos, DataStore, Hilt) | P0 | M0 | 4–5 dias | ✅ Concluído |
-| M3 | Scanner (ML Kit) e fluxo "salvar escaneamento" | P0 | M2 | 3–4 dias | 🔶 Entregue, falta validar no aparelho |
-| M4 | Tela Documento: prévia, compartilhar, salvar, abrir, renomear, excluir | P0 | M1, M3 | 4–5 dias | ⬜ |
-| M5 | Configurações: tema, padrão de nome, privacidade, versão | P1 | M1, M2 | 2 dias | ⬜ |
+| M3 | Scanner (ML Kit) e fluxo "salvar escaneamento" | P0 | M2 | 3–4 dias | ✅ Concluído |
+| M4 | Tela Documento: prévia, compartilhar, salvar, abrir, renomear, excluir | P0 | M1, M3 | 4–5 dias | 🔶 Entregue, falta validar no aparelho |
+| M5 | Configurações: tema, padrão de nome, privacidade, versão | P1 | M1, M2 | 2 dias | ⏳ Próximo |
 | M6 | Qualidade: acessibilidade, testes, lint, R8, desempenho | P1 | M4, M5 | 3 dias | ⬜ |
 | M7 | Release e Google Play | P1 | M6 | 3 semanas (teste fechado) | ⬜ |
 | — | Backlog pós-v1 (v1.1 → v2.0) | P2/P3 | v1 publicada | — | ⬜ |
@@ -133,7 +133,7 @@ teste de navegação aparecem na lista e abrem na tela Documento; renomear e exc
 
 ---
 
-## M3 — Scanner ML Kit e fluxo de escaneamento · P0 · 🔶
+## M3 — Scanner ML Kit e fluxo de escaneamento · P0 · ✅
 
 **Objetivo:** tocar em "Escanear", fotografar, recortar e ter o PDF salvo.
 
@@ -149,28 +149,30 @@ teste de navegação aparecem na lista e abrem na tela Documento; renomear e exc
 - [x] Testes unitários do `HomeViewModel` para cada resultado (escaneado, cancelado, módulo indisponível, outra falha, falha ao salvar)
 - [x] Testes instrumentados com `FakeDocumentScanner` (`TestScannerModule`): escaneado → PDF copiado e tela Documento aberta; cancelado → nada criado; módulo indisponível → mensagem
 
-**Critério de aceite (pendente de validação no aparelho):** `./gradlew assembleDebug test lint connectedAndroidTest`
-passa; em aparelho real com Google Play services, Escanear → foto → confirmar abre a tela Documento com o PDF salvo,
-**sem a permissão `INTERNET` no app**. Quando passar, marque o M3 como ✅.
+**Critério de aceite:** `./gradlew assembleDebug test lint connectedAndroidTest` passa; em aparelho real com Google
+Play services, Escanear → foto → confirmar abre a tela Documento com o PDF salvo, **sem a permissão `INTERNET` no app**.
 
 ---
 
-## M4 — Tela Documento e ações · P0
+## M4 — Tela Documento e ações · P0 · 🔶
 
 **Objetivo:** fechar o fluxo principal: compartilhar com no máximo dois toques após abrir o app.
 
-- [ ] Prévia da página com `PdfRenderer` (fora da main thread) e miniaturas na Home com Coil
-- [ ] `FileProvider` (authority `${applicationId}.fileprovider`, apenas `documentos/`)
-- [ ] Compartilhar: `ACTION_SEND`, `application/pdf`, `FLAG_GRANT_READ_URI_PERMISSION`, sempre por `Intent.createChooser` (botão em destaque)
-- [ ] Salvar no aparelho: `CreateDocument("application/pdf")` + cópia por `ContentResolver.openOutputStream`
-- [ ] Abrir em outro app: `ACTION_VIEW` com URI do `FileProvider` (tratar "nenhum app encontrado")
-- [ ] Menu rápido no item da lista da Home (compartilhar, renomear, excluir)
-- [ ] Renomear (diálogo com validação) e excluir (sempre com diálogo de confirmação), na tela Documento e no menu rápido
-- [ ] Mostrar o tamanho do arquivo antes de compartilhar
-- [ ] Casos de uso `ShareDocument` e `ExportDocument`
-- [ ] Testes: `DocumentViewModel` (renomear com erro, excluir) e Compose UI Test da tela Documento
+- [x] Miniaturas na lista e prévia na tela Documento: o Coil 3 carrega a primeira página desenhada pelo `PdfRenderer` (`ui/image/PdfPageFetcher`, fora da thread principal, com cache em memória); enquanto carrega aparece o ícone de documento
+- [x] `FileProvider` (authority `${applicationId}.fileprovider`, apenas `documentos/` em `res/xml/file_paths.xml`)
+- [x] Compartilhar: `ACTION_SEND`, `application/pdf`, `FLAG_GRANT_READ_URI_PERMISSION` + `ClipData`, sempre por `Intent.createChooser` (botão principal da tela Documento)
+- [x] Salvar no aparelho: `CreateDocument("application/pdf")` com o nome do documento sugerido + cópia por `ContentResolver.openOutputStream`; o original continua no app
+- [x] Abrir em outro app: `ACTION_VIEW` com URI do `FileProvider`; aviso quando nenhum app abre PDF
+- [x] Menu rápido no item da lista da Home (compartilhar, renomear, excluir)
+- [x] Renomear (diálogo que só salva nome válido) e excluir (sempre com diálogo de confirmação), na tela Documento e no menu rápido; ao excluir na tela Documento, volta para a Home
+- [x] Tamanho do arquivo na tela Documento, acima do botão Compartilhar
+- [x] Casos de uso `ShareDocument` (URI para compartilhar ou abrir) e `ExportDocument`; `DocumentRepository.contentUri`/`export`
+- [x] Testes unitários: `DocumentViewModel` (compartilhar, abrir, exportar, cancelar o seletor, renomear com nome inválido, excluir, falhas), `HomeViewModel` (menu rápido) e repositório (`contentUri`, `export`)
+- [x] Testes instrumentados: tela Documento (ações, confirmação de exclusão, nome vazio não salva), menu rápido da Home, FileProvider de verdade (URI, nome do arquivo e conteúdo visíveis para quem recebe; arquivo fora de `documentos/` recusado), exportação de arquivo
 
-**Critério de aceite:** um PDF escaneado chega ao WhatsApp/Gmail pelo menu do sistema e pode ser salvo em Downloads.
+**Critério de aceite (pendente de validação no aparelho):** `./gradlew assembleDebug test lint connectedAndroidTest`
+passa; um PDF escaneado chega ao WhatsApp/Gmail pelo menu do sistema com o nome certo e pode ser salvo em Downloads.
+Quando passar, marque o M4 como ✅.
 
 ---
 
