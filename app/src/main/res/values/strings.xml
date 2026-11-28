@@ -11,6 +11,7 @@
     <string name="action_delete">Excluir</string>
     <string name="action_save">Salvar</string>
     <string name="action_cancel">Cancelar</string>
+    <string name="action_close">Fechar</string>
 
     <!-- Tela inicial -->
     <string name="action_scan">Escanear</string>
@@ -51,5 +52,24 @@
 
     <!-- Configurações -->
     <string name="settings_title">Configurações</string>
-    <string name="settings_placeholder">Tema, padrão de nome dos arquivos e política de privacidade vão aparecer aqui.</string>
+    <string name="settings_section_appearance">Aparência</string>
+    <string name="settings_section_documents">Documentos</string>
+    <string name="settings_section_about">Sobre</string>
+    <string name="theme_system">Seguir o sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Escuro</string>
+    <string name="settings_file_name">Nome dos arquivos</string>
+    <string name="settings_file_name_prefix">Começo do nome</string>
+    <!-- Ex.: "Exemplo: Contrato_2026-12-03_1015.pdf" -->
+    <string name="settings_file_name_example">Exemplo: %1$s</string>
+    <string name="settings_version">Versão</string>
+    <string name="settings_save_failed">Não foi possível salvar a preferência</string>
+
+    <!-- Política de privacidade -->
+    <string name="settings_privacy_policy">Política de privacidade</string>
+    <string name="settings_privacy_summary">Nenhum dado sai do seu aparelho</string>
+    <string name="settings_privacy_open_full">Ver política completa</string>
+    <string name="privacy_policy_text">O Scan App não coleta, não envia e não compartilha nenhum dado pessoal.\n\nOs documentos escaneados ficam só na memória interna deste aparelho e saem dele apenas quando você escolhe compartilhar ou salvar um PDF.\n\nA câmera e o recorte dos documentos são fornecidos pelo Google Play services, dentro do próprio aparelho.</string>
+    <!-- Endereço da política publicada (exigência da Google Play, módulo M7). Vazio: o app mostra só o resumo acima. -->
+    <string name="privacy_policy_url" translatable="false"></string>
 </resources>
