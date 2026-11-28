@@ -20,9 +20,9 @@ não um módulo Gradle: o projeto continua com um único módulo `app`, como man
 | M1 | Base de UI: navegação, telas e componentes | P0 | M0 | 2–3 dias | ✅ Concluído |
 | M2 | Domínio e dados locais (Room, arquivos, DataStore, Hilt) | P0 | M0 | 4–5 dias | ✅ Concluído |
 | M3 | Scanner (ML Kit) e fluxo "salvar escaneamento" | P0 | M2 | 3–4 dias | ✅ Concluído |
-| M4 | Tela Documento: prévia, compartilhar, salvar, abrir, renomear, excluir | P0 | M1, M3 | 4–5 dias | 🔶 Entregue, falta validar no aparelho |
-| M5 | Configurações: tema, padrão de nome, privacidade, versão | P1 | M1, M2 | 2 dias | ⏳ Próximo |
-| M6 | Qualidade: acessibilidade, testes, lint, R8, desempenho | P1 | M4, M5 | 3 dias | ⬜ |
+| M4 | Tela Documento: prévia, compartilhar, salvar, abrir, renomear, excluir | P0 | M1, M3 | 4–5 dias | ✅ Concluído |
+| M5 | Configurações: tema, padrão de nome, privacidade, versão | P1 | M1, M2 | 2 dias | 🔶 Entregue, falta validar no aparelho |
+| M6 | Qualidade: acessibilidade, testes, lint, R8, desempenho | P1 | M4, M5 | 3 dias | ⏳ Próximo |
 | M7 | Release e Google Play | P1 | M6 | 3 semanas (teste fechado) | ⬜ |
 | — | Backlog pós-v1 (v1.1 → v2.0) | P2/P3 | v1 publicada | — | ⬜ |
 
@@ -154,7 +154,7 @@ Play services, Escanear → foto → confirmar abre a tela Documento com o PDF s
 
 ---
 
-## M4 — Tela Documento e ações · P0 · 🔶
+## M4 — Tela Documento e ações · P0 · ✅
 
 **Objetivo:** fechar o fluxo principal: compartilhar com no máximo dois toques após abrir o app.
 
@@ -170,19 +170,24 @@ Play services, Escanear → foto → confirmar abre a tela Documento com o PDF s
 - [x] Testes unitários: `DocumentViewModel` (compartilhar, abrir, exportar, cancelar o seletor, renomear com nome inválido, excluir, falhas), `HomeViewModel` (menu rápido) e repositório (`contentUri`, `export`)
 - [x] Testes instrumentados: tela Documento (ações, confirmação de exclusão, nome vazio não salva), menu rápido da Home, FileProvider de verdade (URI, nome do arquivo e conteúdo visíveis para quem recebe; arquivo fora de `documentos/` recusado), exportação de arquivo
 
-**Critério de aceite (pendente de validação no aparelho):** `./gradlew assembleDebug test lint connectedAndroidTest`
-passa; um PDF escaneado chega ao WhatsApp/Gmail pelo menu do sistema com o nome certo e pode ser salvo em Downloads.
-Quando passar, marque o M4 como ✅.
+**Critério de aceite:** `./gradlew assembleDebug test lint connectedAndroidTest` passa; um PDF escaneado chega ao
+WhatsApp/Gmail pelo menu do sistema com o nome certo e pode ser salvo em Downloads.
 
 ---
 
-## M5 — Configurações · P1
+## M5 — Configurações · P1 · 🔶
 
-- [ ] Tema: sistema / claro / escuro (DataStore → `ScannerTheme(darkTheme = …)`)
-- [ ] Padrão de nome dos arquivos (com prévia do nome gerado)
-- [ ] Link para a política de privacidade (abre no navegador; o app continua sem permissão `INTERNET`)
-- [ ] Versão do app (`BuildConfig.VERSION_NAME`)
-- [ ] Testes do `SettingsViewModel`
+- [x] Tema: seguir o sistema / claro / escuro (DataStore → `MainViewModel` → `ScannerTheme(darkTheme = …)`); a splash screen fica na tela até a preferência ser lida, para o app não abrir no tema errado; ícones das barras do sistema acompanham o tema do app
+- [x] Nome dos arquivos: o usuário escolhe o começo do nome, com prévia do nome que o próximo PDF vai receber (`Contrato_2026-12-03_1015.pdf`); vazio volta para "Documento"
+- [x] Política de privacidade: resumo dentro do app (funciona sem internet) e botão "Ver política completa" no navegador quando `privacy_policy_url` (strings.xml) for preenchida no M7; o app continua sem permissão `INTERNET`
+- [x] Versão do app (`BuildConfig.VERSION_NAME`)
+- [x] Casos de uso `ObserveSettings`, `SetThemeMode`, `SetFileNamePrefix` (falhas de gravação viram mensagem, nunca são engolidas)
+- [x] Testes unitários: `SettingsViewModel` (carregamento, tema, prefixo saneado e vazio, falha ao salvar) e `MainViewModel` (tema e espera pela preferência)
+- [x] Testes de UI da tela Configurações (tema marcado, prévia do nome, versão, diálogo de prefixo, política com e sem link)
+
+**Critério de aceite (pendente de validação no aparelho):** `./gradlew assembleDebug test lint connectedAndroidTest`
+passa; trocar o tema muda o app na hora e continua valendo ao reabrir; o próximo PDF escaneado usa o novo começo de nome.
+Quando passar, marque o M5 como ✅.
 
 ---
 

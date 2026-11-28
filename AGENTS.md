@@ -193,6 +193,11 @@ GmsDocumentScannerOptions.Builder()
 - O caso de uso `ShareDocument` devolve a URI do `FileProvider` (`FileProviderLinkProvider`); o ViewModel emite o evento e a tela monta a intent com as funções de `ui/components/DocumentIntents.kt`.
 - Miniaturas e prévia: `AsyncImage(model = PdfPage(caminho))`. O `PdfPageFetcher` (registrado no Coil pelo `ScannerApp`) desenha a primeira página com o `PdfRenderer`. O Coil é usado só com arquivos locais: não adicione `coil-network-*`.
 
+### Configurações
+
+- O tema escolhido chega à `MainActivity` pelo `MainViewModel` (caso de uso `ObserveSettings`); a splash screen espera a preferência ser lida.
+- A política de privacidade tem um resumo dentro do app. O endereço da versão completa fica em `privacy_policy_url` (`strings.xml`); enquanto estiver vazio, o link não aparece. Abrir o navegador não exige a permissão `INTERNET`.
+
 ## 8. Design
 
 - Material 3 com cores dinâmicas no Android 12+; paleta própria nas versões anteriores (primária azul-petróleo).
