@@ -208,6 +208,7 @@ private fun DocumentContent(
         DocumentThumbnail(
             filePath = document.filePath,
             contentScale = ContentScale.Fit,
+            contentDescription = stringResource(R.string.document_preview_description, document.name),
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
@@ -239,15 +240,14 @@ private fun DocumentContent(
             ButtonIcon(R.drawable.ic_share)
             Text(text = stringResource(R.string.action_share))
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = onSaveClick, modifier = Modifier.weight(1f)) {
-                ButtonIcon(R.drawable.ic_download)
-                Text(text = stringResource(R.string.action_save_to_device), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            OutlinedButton(onClick = onOpenWithClick, modifier = Modifier.weight(1f)) {
-                ButtonIcon(R.drawable.ic_open_in_new)
-                Text(text = stringResource(R.string.action_open_with), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
+        // Um botão por linha: com fonte grande (acessibilidade) o texto não é cortado.
+        OutlinedButton(onClick = onSaveClick, modifier = Modifier.fillMaxWidth()) {
+            ButtonIcon(R.drawable.ic_download)
+            Text(text = stringResource(R.string.action_save_to_device))
+        }
+        OutlinedButton(onClick = onOpenWithClick, modifier = Modifier.fillMaxWidth()) {
+            ButtonIcon(R.drawable.ic_open_in_new)
+            Text(text = stringResource(R.string.action_open_with))
         }
         TextButton(
             onClick = onDeleteClick,

@@ -19,13 +19,17 @@ import coil3.compose.AsyncImage
 
 /**
  * Primeira página do PDF. Enquanto ela carrega (ou se o arquivo não puder ser lido),
- * aparece o ícone de documento. É decorativa: o nome do documento fica sempre ao lado.
+ * aparece o ícone de documento.
+ *
+ * @param contentDescription `null` quando é decorativa (na lista o nome fica ao lado); na
+ *   tela Documento, descreve a prévia para o TalkBack.
  */
 @Composable
 fun DocumentThumbnail(
     filePath: String,
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop,
+    contentDescription: String? = null,
 ) {
     val shape = RoundedCornerShape(4.dp)
     Box(
@@ -41,7 +45,7 @@ fun DocumentThumbnail(
         )
         AsyncImage(
             model = PdfPage(filePath),
-            contentDescription = null,
+            contentDescription = contentDescription,
             contentScale = contentScale,
             modifier = Modifier.fillMaxSize(),
         )

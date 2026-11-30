@@ -60,7 +60,7 @@ fun DocumentListItem(
                 onDeleteClick = onDeleteClick,
             )
         },
-        modifier = modifier.clickable(onClick = onClick),
+        modifier = modifier.clickable(onClickLabel = stringResource(R.string.document_open_action), onClick = onClick),
     )
 }
 

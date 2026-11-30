@@ -20,6 +20,8 @@
     <string name="document_details">%1$s · %2$s</string>
     <!-- Descrição do botão de menu de cada item da lista, para o TalkBack -->
     <string name="document_more_options">Mais opções para %1$s</string>
+    <!-- TalkBack: "toque duas vezes para abrir o documento" -->
+    <string name="document_open_action">abrir o documento</string>
 
     <!-- Scanner -->
     <string name="scanner_unavailable">Conecte-se à internet uma vez para ativar o scanner</string>
@@ -31,6 +33,8 @@
     <string name="document_not_found">Documento não encontrado</string>
     <!-- Ex.: "Tamanho: 240 kB" -->
     <string name="document_size">Tamanho: %1$s</string>
+    <!-- TalkBack, na prévia da tela Documento -->
+    <string name="document_preview_description">Primeira página de %1$s</string>
     <string name="action_save_to_device">Salvar no aparelho</string>
     <string name="action_open_with">Abrir em outro app</string>
 
