@@ -83,7 +83,8 @@ class ScannerNavigationTest {
     @Test
     fun home_toSettings_andBack() {
         composeRule.onNodeWithContentDescription(string(R.string.action_settings)).performClick()
-        composeRule.onNodeWithText(string(R.string.settings_placeholder)).assertIsDisplayed()
+        waitForText(string(R.string.settings_section_appearance))
+        composeRule.onNodeWithText(string(R.string.settings_section_appearance)).assertIsDisplayed()
 
         composeRule.onNodeWithContentDescription(string(R.string.action_back)).performClick()
         composeRule.onNodeWithContentDescription(string(R.string.action_settings)).assertIsDisplayed()
