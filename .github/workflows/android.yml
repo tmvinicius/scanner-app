@@ -1,0 +1,95 @@
+# CI do Scan App: roda a cada push na main, em pull requests e sob demanda.
+# Não publica nada; só compila, testa e guarda os relatórios.
+name: Android CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Testes unitários, lint e builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      # Já aconteceu duas vezes: uma cópia das pastas de teste dentro de scanner_app/scanner_app
+      # redeclara todas as classes e quebra a compilação dos testes.
+      - name: Conferir pastas duplicadas
+        run: |
+          duplicated=$(find app/src -type d -path '*/scanner_app/scanner_app')
+          if [ -n "$duplicated" ]; then
+            echo "::error::Pasta duplicada encontrada (classes redeclaradas): $duplicated"
+            exit 1
+          fi
+
+      # O gradle/gradle-daemon-jvm.properties pede JDK 25 para o daemon do Gradle.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # assembleRelease passa pelo R8: pega regras de keep faltando antes de chegar ao aparelho.
+      - name: Testes unitários, lint e builds de debug e release
+        run: ./gradlew test lint assembleDebug assembleRelease --stacktrace
+
+      - name: Guardar relatórios
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorios-build
+          path: |
+            app/build/reports
+            app/build/test-results
+          if-no-files-found: ignore
+
+  instrumented:
+    name: Testes instrumentados (emulador)
+    runs-on: ubuntu-latest
+    needs: build
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Habilitar aceleração (KVM) para o emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # Imagem sem Play Store: o scanner real não roda aqui, os testes usam o FakeDocumentScanner.
+      - name: Rodar testes instrumentados
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: ./gradlew connectedDebugAndroidTest --stacktrace
+
+      - name: Guardar relatórios
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorios-instrumentados
+          path: app/build/reports/androidTests
+          if-no-files-found: ignore
