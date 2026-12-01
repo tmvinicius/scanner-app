@@ -21,9 +21,9 @@ não um módulo Gradle: o projeto continua com um único módulo `app`, como man
 | M2 | Domínio e dados locais (Room, arquivos, DataStore, Hilt) | P0 | M0 | 4–5 dias | ✅ Concluído |
 | M3 | Scanner (ML Kit) e fluxo "salvar escaneamento" | P0 | M2 | 3–4 dias | ✅ Concluído |
 | M4 | Tela Documento: prévia, compartilhar, salvar, abrir, renomear, excluir | P0 | M1, M3 | 4–5 dias | ✅ Concluído |
-| M5 | Configurações: tema, padrão de nome, privacidade, versão | P1 | M1, M2 | 2 dias | 🔶 Entregue, falta validar no aparelho |
-| M6 | Qualidade: acessibilidade, testes, lint, R8, desempenho | P1 | M4, M5 | 3 dias | ⏳ Próximo |
-| M7 | Release e Google Play | P1 | M6 | 3 semanas (teste fechado) | ⬜ |
+| M5 | Configurações: tema, padrão de nome, privacidade, versão | P1 | M1, M2 | 2 dias | ✅ Concluído |
+| M6 | Qualidade: acessibilidade, testes, lint, R8, desempenho | P1 | M4, M5 | 3 dias | 🔶 Entregue, falta rodar o CI e o QA manual |
+| M7 | Release e Google Play | P1 | M6 | 3 semanas (teste fechado) | ⏳ Próximo |
 | — | Backlog pós-v1 (v1.1 → v2.0) | P2/P3 | v1 publicada | — | ⬜ |
 
 As estimativas consideram uma pessoa em tempo integral e somam ~4 semanas de código (M0–M6), em linha com o plano.
@@ -175,7 +175,7 @@ WhatsApp/Gmail pelo menu do sistema com o nome certo e pode ser salvo em Downloa
 
 ---
 
-## M5 — Configurações · P1 · 🔶
+## M5 — Configurações · P1 · ✅
 
 - [x] Tema: seguir o sistema / claro / escuro (DataStore → `MainViewModel` → `ScannerTheme(darkTheme = …)`); a splash screen fica na tela até a preferência ser lida, para o app não abrir no tema errado; ícones das barras do sistema acompanham o tema do app
 - [x] Nome dos arquivos: o usuário escolhe o começo do nome, com prévia do nome que o próximo PDF vai receber (`Contrato_2026-12-03_1015.pdf`); vazio volta para "Documento"
@@ -185,21 +185,27 @@ WhatsApp/Gmail pelo menu do sistema com o nome certo e pode ser salvo em Downloa
 - [x] Testes unitários: `SettingsViewModel` (carregamento, tema, prefixo saneado e vazio, falha ao salvar) e `MainViewModel` (tema e espera pela preferência)
 - [x] Testes de UI da tela Configurações (tema marcado, prévia do nome, versão, diálogo de prefixo, política com e sem link)
 
-**Critério de aceite (pendente de validação no aparelho):** `./gradlew assembleDebug test lint connectedAndroidTest`
-passa; trocar o tema muda o app na hora e continua valendo ao reabrir; o próximo PDF escaneado usa o novo começo de nome.
-Quando passar, marque o M5 como ✅.
+**Critério de aceite:** `./gradlew assembleDebug test lint connectedAndroidTest` passa; trocar o tema muda o app na
+hora e continua valendo ao reabrir; o próximo PDF escaneado usa o novo começo de nome.
 
 ---
 
-## M6 — Qualidade · P1
+## M6 — Qualidade · P1 · 🔶
 
-- [ ] Acessibilidade: toque ≥ 48 dp, `contentDescription` em todo ícone clicável, contraste, navegação com TalkBack
-- [ ] Revisar que nenhum texto está fixo no código (tudo em `strings.xml`)
-- [ ] Compose UI Test dos fluxos principais (Início e Documento)
-- [ ] `./gradlew lint` sem avisos relevantes; R8 do release testado em aparelho real
-- [ ] Testar Android 7 (API 24), Android 12+ (cores dinâmicas) e Android 16 (API 36)
-- [ ] Tamanho dos PDFs aceitável para WhatsApp
-- [ ] (Opcional) GitHub Actions rodando `./gradlew lint test assembleDebug` a cada push
+- [x] **CI** (`.github/workflows/android.yml`): a cada push na `main` e em pull requests roda testes unitários, lint, `assembleDebug` e `assembleRelease` (R8) e, num emulador, os testes instrumentados; relatórios ficam como artefatos da execução
+- [x] CI falha se aparecer de novo uma pasta `scanner_app/scanner_app` (aconteceu nos testes unitários no M3 e nos instrumentados no M5)
+- [x] **Acessibilidade automática**: `AccessibilityChecksTest` passa o Accessibility Test Framework do Google nas telas Início (vazia e com lista), Documento e Configurações, nos temas claro e escuro (alvo de toque, contraste, rótulos)
+- [x] Ajustes de acessibilidade: itens da lista anunciam "abrir o documento"; a prévia da tela Documento tem descrição; títulos de seção das Configurações são cabeçalhos (navegação do TalkBack); ações da tela Documento em largura total, sem cortar o texto com fonte grande
+- [x] Revisado: nenhum texto fixo no código Compose (tudo em `strings.xml`); todo ícone clicável com `contentDescription`
+- [x] Tamanho dos PDFs: o ML Kit não oferece ajuste de qualidade; o tamanho aparece na lista e na tela Documento e entra no checklist manual
+- [x] Checklist de QA manual em `docs/QA.md`: Android 7 (API 24), 12+ e 16 (API 36), build de release com R8, TalkBack, fonte grande, primeiro uso sem internet, privacidade
+- [x] Corrigido: cópia duplicada dos testes instrumentados em `androidTest/.../scanner_app/scanner_app` (o `ScannerNavigationTest` da pasta certa ainda usava um texto removido no M5)
+
+**Critério de aceite (pendente):** o CI passa verde na `main` (os dois jobs) e o checklist de `docs/QA.md` foi feito
+em pelo menos um aparelho real, com o build de release. Quando passar, marque o M6 como ✅.
+
+> Depois do primeiro CI verde, vale ligar `warningsAsErrors` no lint (com os avisos de versão de dependência
+> desligados) para que nenhum aviso novo entre sem ser visto.
 
 ---
 

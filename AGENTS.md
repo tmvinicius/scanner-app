@@ -226,6 +226,8 @@ GmsDocumentScannerOptions.Builder()
 - O schema do Room é exportado para `app/schemas/` e vai para o Git; ao mudar uma entidade, suba a versão do banco e escreva a migração.
 - UI: Compose UI Test para fluxos principais da tela inicial e da tela de documento.
 - O ML Kit não é testável em unitários: isole-o atrás de uma interface (`DocumentScanner`) e use um fake nos testes.
+- Tela nova entra no `AccessibilityChecksTest` (claro e escuro).
+- O CI (`.github/workflows/android.yml`) roda testes, lint, builds de debug e release e os testes instrumentados a cada push; o checklist manual de cada versão fica em `docs/QA.md`.
 
 ## 11. Roadmap
 
