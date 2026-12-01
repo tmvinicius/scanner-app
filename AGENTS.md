@@ -251,6 +251,9 @@ Antes de considerar uma tarefa concluída: o projeto compila, `test` e `lint` pa
 - Formulário de Segurança dos Dados: "nenhum dado coletado ou compartilhado". Qualquer mudança que colete dados quebra essa declaração e precisa ser aprovada pelo usuário.
 - Conta pessoal nova exige teste fechado com pelo menos 12 testadores por 14 dias seguidos antes da produção.
 - Nunca commite keystore, senhas de assinatura, `local.properties`, `.gradle/` ou caches da IDE (`.idea/`).
+- Assinatura de release: `keystore.properties` na raiz (modelo em `keystore.properties.example`). Passo a passo de publicação em `docs/RELEASE.md`; textos e respostas da Play Console em `docs/play-store/ficha-da-loja.md`.
+- A política de privacidade publicada é `docs/privacidade.html` (GitHub Pages). Se o app passar a fazer algo diferente com dados, atualize a página, o resumo `privacy_policy_text` e o formulário de Segurança dos Dados juntos.
+- Dependências de teste instrumentado: o AGP 9 exige que o androidTest use as mesmas versões do app. Se uma biblioteca de teste pedir versão maior, alinhe no app (BOM ou `constraints` em `app/build.gradle.kts`), como já é feito com coroutines e `concurrent-futures`.
 
 ## 14. Quando estiver em dúvida
 

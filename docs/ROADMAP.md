@@ -22,8 +22,8 @@ não um módulo Gradle: o projeto continua com um único módulo `app`, como man
 | M3 | Scanner (ML Kit) e fluxo "salvar escaneamento" | P0 | M2 | 3–4 dias | ✅ Concluído |
 | M4 | Tela Documento: prévia, compartilhar, salvar, abrir, renomear, excluir | P0 | M1, M3 | 4–5 dias | ✅ Concluído |
 | M5 | Configurações: tema, padrão de nome, privacidade, versão | P1 | M1, M2 | 2 dias | ✅ Concluído |
-| M6 | Qualidade: acessibilidade, testes, lint, R8, desempenho | P1 | M4, M5 | 3 dias | 🔶 Entregue, falta rodar o CI e o QA manual |
-| M7 | Release e Google Play | P1 | M6 | 3 semanas (teste fechado) | ⏳ Próximo |
+| M6 | Qualidade: acessibilidade, testes, lint, R8, desempenho | P1 | M4, M5 | 3 dias | 🔶 Falta o CI verde (correção no M7) e o QA manual |
+| M7 | Release e Google Play | P1 | M6 | 3 semanas (teste fechado) | 🔶 Código e textos prontos; falta a parte na Play Console |
 | — | Backlog pós-v1 (v1.1 → v2.0) | P2/P3 | v1 publicada | — | ⬜ |
 
 As estimativas consideram uma pessoa em tempo integral e somam ~4 semanas de código (M0–M6), em linha com o plano.
@@ -201,6 +201,8 @@ hora e continua valendo ao reabrir; o próximo PDF escaneado usa o novo começo 
 - [x] Checklist de QA manual em `docs/QA.md`: Android 7 (API 24), 12+ e 16 (API 36), build de release com R8, TalkBack, fonte grande, primeiro uso sem internet, privacidade
 - [x] Corrigido: cópia duplicada dos testes instrumentados em `androidTest/.../scanner_app/scanner_app` (o `ScannerNavigationTest` da pasta certa ainda usava um texto removido no M5)
 
+- [x] Primeira execução do CI (commit `5de35bb`) falhou: o AGP 9 obriga os testes instrumentados a usar as mesmas versões do app, e coroutines, `concurrent-futures` e `listenablefuture` estavam abaixo do que as bibliotecas de teste pedem. Corrigido no M7 (versões alinhadas no `app/build.gradle.kts`), junto com o `FakeDocumentScanner` que estava com a classe declarada duas vezes
+
 **Critério de aceite (pendente):** o CI passa verde na `main` (os dois jobs) e o checklist de `docs/QA.md` foi feito
 em pelo menos um aparelho real, com o build de release. Quando passar, marque o M6 como ✅.
 
@@ -209,23 +211,29 @@ em pelo menos um aparelho real, com o build de release. Quando passar, marque o 
 
 ---
 
-## M7 — Release e Google Play · P1
+## M7 — Release e Google Play · P1 · 🔶
 
-Código:
+Código e materiais (prontos):
 
-- [ ] Assinatura de release lendo `keystore.properties` (fora do Git) e geração de **AAB** (`./gradlew bundleRelease`)
-- [ ] Nome e ícone definitivos (originais, sem lembrar o CamScanner)
-- [ ] `versionCode`/`versionName` da primeira versão pública
+- [x] Correção do CI: versões de coroutines (BOM 1.11.0) e `concurrent-futures` (1.2.0) alinhadas com as bibliotecas de teste; `listenablefuture` vazio do Guava excluído só do androidTest; `FakeDocumentScanner` com uma classe só
+- [x] Assinatura de release lendo `keystore.properties` (fora do Git; modelo em `keystore.properties.example`); sem o arquivo, o release sai sem assinatura (CI)
+- [x] Versão 1.0.0 (`versionCode` 1)
+- [x] Ícone original: folha com canto dobrado numa moldura de recorte, azul-petróleo, com versão monocromática para os ícones temáticos do Android 13+ e PNGs/WebP para Android 7; o robô do Android Studio saiu
+- [x] Política de privacidade em `docs/privacidade.html` (GitHub Pages) e o link dela nas Configurações (`privacy_policy_url`)
+- [x] Ficha da loja em `docs/play-store/ficha-da-loja.md`: descrições, notas da versão, categoria, respostas de Segurança dos Dados, classificação indicativa, público-alvo e anúncios
+- [x] Ícone 512 × 512 e imagem de destaque 1024 × 500 em `docs/play-store/`
+- [x] Passo a passo de publicação em `docs/RELEASE.md` (chave de upload, GitHub Pages, Play Console, testes interno/fechado, produção, revisão anual do `targetSdk`)
 
-Play Console (checklist do plano):
+Com você (não dá para fazer pelo código):
 
+- [ ] Nome definitivo do app (hoje "Scan App"; os lugares para trocar estão listados na ficha da loja)
+- [ ] Ativar o GitHub Pages (`main`, pasta `/docs`) e conferir a página da política
+- [ ] Criar a chave de upload e o `keystore.properties`
 - [ ] Conta de desenvolvedor (US$ 25) e verificação de identidade
-- [ ] Play App Signing ativado
-- [ ] Política de privacidade publicada ("nenhum dado é coletado")
-- [ ] Formulário de Segurança dos Dados: nenhum dado coletado ou compartilhado. Conferir na documentação do ML Kit o que a biblioteca `datatransport` registra; sem a permissão `INTERNET` (removida no M3), o app não consegue enviar nada
-- [ ] Classificação indicativa e público-alvo
-- [ ] Ficha da loja: ícone 512×512, destaque 1024×500, ≥ 2 capturas, descrições curta e longa
+- [ ] Capturas de tela (mínimo 2) tiradas no aparelho com o build de release
 - [ ] Teste interno → teste fechado com 15–20 testadores por 14 dias seguidos → pedido de produção
+
+**Critério de aceite:** o app está publicado na Google Play em produção.
 
 ---
 
