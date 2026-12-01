@@ -17,6 +17,7 @@ output.json
 ### Assinatura (nunca commitar — veja AGENTS.md, seção 13) ###
 *.jks
 *.keystore
+keystore.properties
 
 ### IntelliJ IDEA / Android Studio ###
 .idea/

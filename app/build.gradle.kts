@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -18,15 +20,33 @@ android {
         minSdk = 24
         // Exigência da Google Play (veja AGENTS.md, seção 4).
         targetSdk = 36
+        // Suba versionCode a cada envio para a Google Play (nunca repete); versionName é o que o usuário vê.
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
 
         // Runner que troca o Application pelo HiltTestApplication (app/src/androidTest).
         testInstrumentationRunner = "br.com.tmvinicius.scanner_app.HiltTestRunner"
     }
 
+    // Chave de upload da Google Play, lida de keystore.properties (fora do Git, veja docs/RELEASE.md).
+    // Sem o arquivo (CI, outra máquina), o build de release sai sem assinatura e não pode ser enviado.
+    val releaseKeystore = rootProject.file("keystore.properties").takeIf { it.isFile }?.let { file ->
+        Properties().apply { file.inputStream().use(::load) }
+    }
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = rootProject.file(releaseKeystore.getProperty("storeFile"))
+                storePassword = releaseKeystore.getProperty("storePassword")
+                keyAlias = releaseKeystore.getProperty("keyAlias")
+                keyPassword = releaseKeystore.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
@@ -61,7 +81,26 @@ tasks.configureEach {
     dependsOn(tasks.matching { it.name.startsWith("ksp$lintVariant") && it.name.endsWith("Kotlin") })
 }
 
+// O Guava do Accessibility Test Framework (testes de acessibilidade) traz um "listenablefuture" vazio (9999.0)
+// que conflita com a versão 1.0 que o app usa. Nos testes instrumentados a classe ListenableFuture vem do próprio
+// Guava, então o módulo separado sai só dessas configurações; o app não muda.
+configurations.configureEach {
+    if (name.contains("AndroidTest")) {
+        exclude(group = "com.google.guava", module = "listenablefuture")
+    }
+}
+
 dependencies {
+    // O AGP 9 obriga os testes instrumentados a usar exatamente as versões do app ("consistent resolution").
+    // As bibliotecas de teste (coroutines-test, androidx.test, Espresso) pedem versões maiores do que as que o
+    // app resolveria sozinho, então o app sobe para elas aqui; sem isso o androidTest não resolve.
+    implementation(platform(libs.kotlinx.coroutines.bom))
+    constraints {
+        implementation(libs.androidx.concurrent.futures) {
+            because("Espresso 3.7 precisa da 1.2.0; o app resolveria a 1.1.0")
+        }
+    }
+
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
