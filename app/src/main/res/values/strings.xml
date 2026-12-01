@@ -74,6 +74,6 @@
     <string name="settings_privacy_summary">Nenhum dado sai do seu aparelho</string>
     <string name="settings_privacy_open_full">Ver política completa</string>
     <string name="privacy_policy_text">O Scan App não coleta, não envia e não compartilha nenhum dado pessoal.\n\nOs documentos escaneados ficam só na memória interna deste aparelho e saem dele apenas quando você escolhe compartilhar ou salvar um PDF.\n\nA câmera e o recorte dos documentos são fornecidos pelo Google Play services, dentro do próprio aparelho.</string>
-    <!-- Endereço da política publicada (exigência da Google Play, módulo M7). Vazio: o app mostra só o resumo acima. -->
-    <string name="privacy_policy_url" translatable="false"></string>
+    <!-- Política publicada pelo GitHub Pages (docs/privacidade.html). Vazio: o app mostra só o resumo acima. -->
+    <string name="privacy_policy_url" translatable="false">https://tmvinicius.github.io/scanner-app/privacidade.html</string>
 </resources>
