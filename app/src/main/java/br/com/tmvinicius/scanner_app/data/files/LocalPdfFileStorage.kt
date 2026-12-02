@@ -1,6 +1,7 @@
 package br.com.tmvinicius.scanner_app.data.files
 
 import android.content.ContentResolver
+import android.net.Uri
 import androidx.core.net.toUri
 import br.com.tmvinicius.scanner_app.di.DocumentsDir
 import br.com.tmvinicius.scanner_app.di.IoDispatcher
